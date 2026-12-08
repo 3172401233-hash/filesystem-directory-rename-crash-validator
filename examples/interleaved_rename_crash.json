@@ -1,0 +1,25 @@
+{
+  "description": "Rename and fsync interleave: new parent is fsynced, old parent is not fsynced after the move.",
+  "events": [
+    {"type": "inode", "inode": "i-report", "kind": "file", "size": 128},
+    {
+      "type": "dentry",
+      "dentry": "d-report",
+      "inode": "i-report",
+      "parent": "/old",
+      "name": "report.txt"
+    },
+    {"type": "fsync", "target": "/old"},
+    {
+      "type": "rename",
+      "dentry": "d-report",
+      "inode": "i-report",
+      "old_parent": "/old",
+      "old_name": "report.txt",
+      "new_parent": "/new",
+      "new_name": "report.txt",
+      "txn": "t-interleaved-rename"
+    },
+    {"type": "fsync", "target": "/new", "txn": "t-interleaved-rename"}
+  ]
+}

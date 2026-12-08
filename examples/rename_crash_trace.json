@@ -1,0 +1,27 @@
+{
+  "description": "Cross-directory rename with journal commit and both parent fsync barriers.",
+  "events": [
+    {"type": "inode", "inode": "i-report", "kind": "file", "size": 128},
+    {
+      "type": "dentry",
+      "dentry": "d-report",
+      "inode": "i-report",
+      "parent": "/old",
+      "name": "report.txt"
+    },
+    {"type": "fsync", "target": "/old"},
+    {
+      "type": "rename",
+      "dentry": "d-report",
+      "inode": "i-report",
+      "old_parent": "/old",
+      "old_name": "report.txt",
+      "new_parent": "/new",
+      "new_name": "report.txt",
+      "txn": "t-move"
+    },
+    {"type": "journal_commit", "txn": "t-move", "commit_lsn": 42},
+    {"type": "fsync", "target": "/old", "txn": "t-move"},
+    {"type": "fsync", "target": "/new", "txn": "t-move"}
+  ]
+}

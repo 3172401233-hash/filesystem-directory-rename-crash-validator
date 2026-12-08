@@ -1,0 +1,28 @@
+{
+  "description": "A directory rename with a durable journal commit; the stable directory dentry moves and every child path is rewritten under the new directory prefix during replay.",
+  "events": [
+    {"type": "inode", "inode": "i-proj", "kind": "directory"},
+    {"type": "dentry", "dentry": "d-proj", "inode": "i-proj", "parent": "/", "name": "proj"},
+    {"type": "fsync", "target": "/"},
+    {"type": "inode", "inode": "i-a", "kind": "file", "size": 3},
+    {"type": "dentry", "dentry": "d-a", "inode": "i-a", "parent": "/proj", "name": "a.txt"},
+    {"type": "fsync", "target": "/proj"},
+    {"type": "inode", "inode": "i-b", "kind": "file", "size": 5},
+    {"type": "dentry", "dentry": "d-b", "inode": "i-b", "parent": "/proj/sub", "name": "b.txt"},
+    {"type": "fsync", "target": "/proj/sub"},
+    {
+      "type": "rename",
+      "dentry": "d-proj",
+      "inode": "i-proj",
+      "is_directory": true,
+      "old_parent": "/",
+      "old_name": "proj",
+      "new_parent": "/",
+      "new_name": "project-v2",
+      "txn": "t-dir-rename"
+    },
+    {"type": "journal_commit", "txn": "t-dir-rename"},
+    {"type": "fsync", "target": "/", "txn": "t-dir-rename"},
+    {"type": "fsync", "target": "/project-v2", "txn": "t-dir-rename"}
+  ]
+}

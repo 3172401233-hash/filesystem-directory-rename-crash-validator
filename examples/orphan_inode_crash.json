@@ -1,0 +1,32 @@
+{
+  "description": "Crash symptom two: inode i-ghost survives in the inode table but its directory entry is gone from the crash scan (old-parent removal was fsynced, the move has no commit and the new parent was never durable). Conservative recovery restores the last safe /old binding and reconciles the orphan.",
+  "events": [
+    {"type": "inode", "inode": "i-ghost", "kind": "file", "size": 64, "nlink": 1},
+    {"type": "dentry", "dentry": "d-ghost", "inode": "i-ghost", "parent": "/old", "name": "ghost.txt"},
+    {"type": "fsync", "target": "/old"},
+    {"type": "inode", "inode": "i-other", "kind": "file", "size": 16, "nlink": 1},
+    {"type": "dentry", "dentry": "d-other", "inode": "i-other", "parent": "/old", "name": "keep.txt"},
+    {"type": "fsync", "target": "/old"},
+    {
+      "type": "rename",
+      "dentry": "d-ghost",
+      "inode": "i-ghost",
+      "old_parent": "/old",
+      "old_name": "ghost.txt",
+      "new_parent": "/new",
+      "new_name": "ghost.txt",
+      "txn": "t-ghost-move"
+    },
+    {"type": "fsync", "target": "/old", "txn": "t-ghost-move"},
+    {
+      "type": "scan",
+      "entries": [
+        {"parent": "/old", "name": "keep.txt", "dentry": "d-other", "inode": "i-other"}
+      ],
+      "inodes": [
+        {"inode": "i-ghost", "nlink": 1},
+        {"inode": "i-other", "nlink": 1}
+      ]
+    }
+  ]
+}
